@@ -7,6 +7,9 @@
   MOTHERDUCK_TOKEN   only needed for an "md:" DUCKDB_PATH
   MONGO_URI          MongoDB Atlas connection string (mongodb+srv://...)
   MONGO_DB           database name in MongoDB                                 (default bazi)
+  LINE_CHANNEL_ACCESS_TOKEN   long-lived token of the LINE bot (daily fortune)
+  LINE_ADD_FRIEND_URL         link to add the bot as a friend, e.g. https://lin.ee/xxxx
+  MAKE_WEBHOOK_URL            Make.com webhook that returns the AI reading
 """
 import os
 from pathlib import Path
@@ -28,11 +31,14 @@ DEFAULTS = {
     "MOTHERDUCK_TOKEN": "",
     "MONGO_URI": "mongodb://localhost:27017",
     "MONGO_DB": "bazi",
+    "LINE_CHANNEL_ACCESS_TOKEN": "",
+    "LINE_ADD_FRIEND_URL": "",
+    "MAKE_WEBHOOK_URL": "",
 }
 
 
 def get(key):
-    return os.environ.get(key) or str(_file.get(key, "")) or DEFAULTS[key]
+    return os.environ.get(key) or str(_file.get(key, "")) or DEFAULTS.get(key, "")
 
 
 def local_path(value):
