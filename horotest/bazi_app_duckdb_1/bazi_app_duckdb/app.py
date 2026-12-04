@@ -70,7 +70,7 @@ except SheetError as e:
 # ---------------------------------------------------------------- daily fortune on LINE (reuses the form above)
 def daily_signup():
     st.subheader("🔮 รับดวงรายวันทาง LINE")
-    st.caption("ใช้วันเกิดด้านบน ดวงจะส่งเข้า LINE ทุกเช้าประมาณ 05:30 น.")
+    st.caption("ใช้วันเกิดด้านบน ดวงจะส่งเข้า LINE ทุกเช้าประมาณ 08:30 น.")
 
     hh, mm = (0, 0) if unknown else (t.hour, t.minute)            # 00:00 = time unknown
     birth = registration_text(day, month, be_year, hh, mm, sex, name.strip())
