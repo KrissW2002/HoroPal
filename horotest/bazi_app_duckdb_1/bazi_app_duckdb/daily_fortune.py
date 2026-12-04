@@ -95,9 +95,7 @@ def main():
             print(f"  {uid}: bad data ({e})")
             continue
 
-        if not a.dry_run and log.find_one({"date": key, "line_user_id": uid, "status": "sent"}):
-            counts["skipped"] += 1                                  # already sent today: no AI call
-            continue
+       
         if left is not None and left <= 0:
             counts["skipped"] += 1
             log.insert_one({**entry, "status": "no_quota"})
