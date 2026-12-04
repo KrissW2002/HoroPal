@@ -67,6 +67,52 @@ except SheetError as e:
     st.stop()
 
 
+# ---------------------------------------------------------------- daily fortune on LINE (reuses the form above)
+def daily_signup():
+    st.subheader("🔮 รับดวงรายวันทาง LINE")
+    st.caption("ใช้วันเกิดด้านบน ดวงจะส่งเข้า LINE ทุกเช้าประมาณ 05:30 น.")
+
+    hh, mm = (0, 0) if unknown else (t.hour, t.minute)            # 00:00 = time unknown
+    birth = registration_text(day, month, be_year, hh, mm, sex, name.strip())
+    saved = st.session_state.get("daily_signup")                  # (birth text, code) saved in this visit
+    done = bool(saved and saved[0] == birth)
+
+    if st.button("สมัครรับดวงรายวัน", disabled=done, type="primary"):
+        try:
+            st.session_state["daily_signup"] = (birth, add_web_client(birth))
+            st.rerun()                                            # redraw with the button turned off
+        except Exception as e:
+            st.error(f"บันทึกไม่สำเร็จ: {e}")
+
+    if not done:
+        return
+    code = saved[1]
+    friend = config.get("LINE_ADD_FRIEND_URL")                    # https://line.me/R/ti/p/@xxxxxxx
+    bot_id = friend.rstrip("/").rsplit("/", 1)[-1] if "@" in friend else ""
+    st.success(f"บันทึกแล้ว · รหัสของคุณ: **{code}**")
+    st.markdown(f"1. [เพิ่มเพื่อนบอท LINE]({friend})" if friend else "1. เพิ่มเพื่อนบอท LINE")
+    qr = Path(__file__).with_name("line_qr.png")                  # QR code of the HoroPal bot
+    if qr.exists():
+        st.image(str(qr), width=180, caption="สแกนเพื่อเพิ่มเพื่อน HoroPal")
+    st.markdown(f"2. กดปุ่ม **เชื่อม LINE** แล้วกดส่ง (หรือพิมพ์ `LINK {code}` ในแชท)\n"
+                "3. รอรับดวงพรุ่งนี้เช้า")
+    b1, b2 = st.columns(2)
+    if bot_id:
+        b1.link_button("เชื่อม LINE", f"https://line.me/R/oaMessage/{bot_id}/?{quote('LINK ' + code)}")
+    if b2.button("ตรวจสอบการเชื่อม LINE"):
+        try:
+            linked = is_linked(code)
+        except Exception as e:
+            st.error(f"เชื่อมฐานข้อมูลไม่ได้: {e}")
+        else:
+            st.write("✅ เชื่อมแล้ว ดวงจะเริ่มส่งพรุ่งนี้เช้า" if linked
+                     else "⏳ ยังไม่พบ ลองกดเชื่อม LINE แล้วกดส่งอีกครั้ง")
+
+
+daily_signup()
+st.divider()                                                      # LINE section above, Bazi table below
+
+
 # ---------------------------------------------------------------- layout of rows 5-16, columns A-G
 def td(content="", color="#000", size=18, bold=False, font=THAI, align="center", title="", extra=""):
     w = "800" if bold else "400"
@@ -153,51 +199,6 @@ def table(part, ncols):
 html = ('<div style="overflow-x:auto">' + table(rows[:1], 7) + table(rows[1:3], 6) + table(rows[3:], 7) + "</div>")
 st.markdown(html, unsafe_allow_html=True)
 
-
-# ---------------------------------------------------------------- daily fortune on LINE (reuses the form above)
-def daily_signup():
-    st.divider()
-    st.subheader("🔮 รับดวงรายวันทาง LINE")
-    st.caption("ใช้วันเกิดด้านบน ดวงจะส่งเข้า LINE ทุกเช้าประมาณ 05:30 น.")
-
-    hh, mm = (0, 0) if unknown else (t.hour, t.minute)            # 00:00 = time unknown
-    birth = registration_text(day, month, be_year, hh, mm, sex, name.strip())
-    saved = st.session_state.get("daily_signup")                  # (birth text, code) saved in this visit
-    done = bool(saved and saved[0] == birth)
-
-    if st.button("สมัครรับดวงรายวัน", disabled=done, type="primary"):
-        try:
-            st.session_state["daily_signup"] = (birth, add_web_client(birth))
-            st.rerun()                                            # redraw with the button turned off
-        except Exception as e:
-            st.error(f"บันทึกไม่สำเร็จ: {e}")
-
-    if not done:
-        return
-    code = saved[1]
-    friend = config.get("LINE_ADD_FRIEND_URL")                    # https://line.me/R/ti/p/@xxxxxxx
-    bot_id = friend.rstrip("/").rsplit("/", 1)[-1] if "@" in friend else ""
-    st.success(f"บันทึกแล้ว · รหัสของคุณ: **{code}**")
-    st.markdown(f"1. [เพิ่มเพื่อนบอท LINE]({friend})" if friend else "1. เพิ่มเพื่อนบอท LINE")
-    qr = Path(__file__).with_name("line_qr.png")                  # QR code of the HoroPal bot
-    if qr.exists():
-        st.image(str(qr), width=180, caption="สแกนเพื่อเพิ่มเพื่อน HoroPal")
-    st.markdown(f"2. กดปุ่ม **เชื่อม LINE** แล้วกดส่ง (หรือพิมพ์ `LINK {code}` ในแชท)\n"
-                "3. รอรับดวงพรุ่งนี้เช้า")
-    b1, b2 = st.columns(2)
-    if bot_id:
-        b1.link_button("เชื่อม LINE", f"https://line.me/R/oaMessage/{bot_id}/?{quote('LINK ' + code)}")
-    if b2.button("ตรวจสอบการเชื่อม LINE"):
-        try:
-            linked = is_linked(code)
-        except Exception as e:
-            st.error(f"เชื่อมฐานข้อมูลไม่ได้: {e}")
-        else:
-            st.write("✅ เชื่อมแล้ว ดวงจะเริ่มส่งพรุ่งนี้เช้า" if linked
-                     else "⏳ ยังไม่พบ ลองกดเชื่อม LINE แล้วกดส่งอีกครั้ง")
-
-
-daily_signup()
 
 with st.expander("Stem / branch names (Thai ↔ Chinese)"):
     from badges import BRANCH_BADGE, STEM_BADGE
