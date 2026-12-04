@@ -2,7 +2,7 @@ name: Daily Bazi fortune
 
 on:
   schedule:
-    - cron: "30 22 * * *"        # 22:30 UTC = 05:30 Bangkok (GitHub may start a few minutes late)
+    - cron: "50 6 * * *"        # 22:30 UTC = 05:30 Bangkok (GitHub may start a few minutes late)
   workflow_dispatch:             # adds a "Run workflow" button for testing
     inputs:
       dry_run:
